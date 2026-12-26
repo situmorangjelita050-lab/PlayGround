@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>NEON CITY — 3D Open World</title>
+  <style>
+    :*{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#07111d;color:#fff;font-family:Arial,Helvetica,sans-serif;touch-action:none} canvas{display:block;width:100%;height:100%}.hud{position:fixed;inset:0;pointer-events:none}.topbar{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between}.brand{font-weight:900;font-style:italic;font-size:18px;text-shadow:2px 2px #000}.brand b{color:#ffcf40}.cash{font-weight:900;color:#72ff79;text-shadow:2px 2px #000;font-size:19px}.wanted{margin-top:7px;color:#ffcf40;font-size:15px}.mission{position:absolute;top:82px;left:50%;transform:translateX(-50%);width:min(420px,58vw);text-align:center;background:rgba(4,10,18,.72);border:1px solid rgba(255,255,255,.12);border-left:3px solid #ffca38;border-radius:6px;padding:8px 12px;font-size:12px;line-height:1.35}.mission strong{display:block;color:#ffda6a;font-size:14px}.mapwrap{position:absolute;right:14px;top:62px;width:150px;height:150px;border:3px solid rgba(255,255,255,.9);border-radius:50%;overflow:hidden;background:#1d5737;box-shadow:0 4px 18px #000}.map{position:absolute;inset:0}.road{position:absolute;background:#c5b697}.road.h{height:10px;width:220px;left:-35px}.road.v{width:10px;height:220px;top:-35px}.maparrow{position:absolute;left:66px;top:65px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:20px solid #fff;filter:drop-shadow(0 2px 2px #000);transform-origin:50% 100%}.targetdot{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffcf40;box-shadow:0 0 8px #ffcf40}.health{position:absolute;right:18px;bottom:20px;width:190px;text-align:right}.bar{height:9px;background:#1a1a1a;border:2px solid #fff;border-radius:10px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4545,#72ff79)}.speed{position:absolute;left:18px;bottom:34px;display:none;font-size:38px;font-weight:900;font-style:italic;text-shadow:3px 3px #000}.speed small{font-size:11px}.controls{position:absolute;inset:0}.stick{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.22);pointer-events:auto}.knob{position:absolute;width:48px;height:48px;border-radius:50%;left:35px;top:35px;background:rgba(255,255,255,.46);border:2px solid rgba(255,255,255,.8)}.action{position:absolute;right:22px;bottom:92px;width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(40,100,180,.42);pointer-events:auto;display:flex;align-items:center;justify-content:center;font-weight:900;text-shadow:1px 1px #000}.brake{right:106px;bottom:28px;width:58px;height:58px;background:rgba(210,60,50,.42)}.gas{right:25px;bottom:28px;width:58px;height:58px;background:rgba(55,180,70,.42)}.prompt{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);padding:8px 12px;border-radius:20px;background:rgba(0,0,0,.72);display:none;font-size:12px}.welcome{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(5,12,26,.92),rgba(10,33,48,.82));backdrop-filter:blur(4px)}.card{text-align:center;width:min(520px,86vw)}.logo{font-size:clamp(48px,10vw,92px);line-height:.82;font-weight:1000;font-style:italic;letter-spacing:-5px;text-shadow:4px 5px 0 #0c4a68,8px 9px 0 #111}.logo span{display:block;font-size:.35em;color:#ffcc38;letter-spacing:5px;margin-top:18px}.card p{color:#cbd9e7;margin:18px 0}.start{pointer-events:auto;border:0;border-radius:5px;background:#ffca38;color:#171400;font-weight:1000;padding:15px 34px;font-size:16px;box-shadow:0 5px 0 #9b6812}.start:active{transform:translateY(3px);box-shadow:0 2px 0 #9b6812}.toast{position:absolute;left:50%;top:25%;transform:translate(-50%,-50%) scale(.8);font-size:28px;font-weight:1000;font-style:italic;color:#ffcf40;text-shadow:3px 3px #111;opacity:0;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}@media(max-width:700px){.mapwrap{width:112px;height:112px}.maparrow{left:47px;top:48px}.mission{top:64px;width:55vw;font-size:10px}.mission strong{font-size:12px}.brand{font-size:15px}.health{width:145px}.stick{width:105px;height:105px}.knob{left:29px;top:29px}.action{width:68px;height:68px}}
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div class="topbar"><div><div class="brand"><b>NEON</b> CITY</div><div class="wanted" id="wanted">★ ☆ ☆ ☆ ☆</div></div><div><div class="cash" id="cash">$ 000250</div></div></div>
+    <div class="mission"><strong id="missionTitle">MISI: TUGAS PERTAMA</strong><span id="missionText">Pergi ke titik kuning dan ambil hadiah</span></div>
+    <div class="mapwrap"><div class="map" id="map"><i class="road h" style="top:35px"></i><i class="road h" style="top:80px"></i><i class="road h" style="top:125px"></i><i class="road v" style="left:35px"></i><i class="road v" style="left:80px"></i><i class="road v" style="left:125px"></i><i class="targetdot" id="targetDot" style="left:52px;top:52px"></i><i class="maparrow" id="mapArrow"></i></div></div>
+    <div class="health">DARAH <div class="bar"><i id="healthBar"></i></div></div>
+    <div class="speed" id="speed">0 <small>KM/H</small></div>
+    <div class="toast" id="toast">CHECKPOINT!</div>
+  </div>
+  <div class="controls">
+    <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+    <div class="action" id="action">Aksi</div>
+    <div class="action brake" id="brake">REM</div>
+    <div class="action gas" id="gas">GAS</div>
+  </div>
+  <div class="prompt" id="prompt">Tekan AKSI untuk masuk mobil</div>
+  <div class="welcome" id="welcome"><div class="card"><div class="logo">NEON<span>CITY</span></div><p>Kota terbuka • misi cepat • dunia 3D</p><button class="start" id="start">MAIN SEKARANG</button></div></div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,dpr=1,started=false,last=0,t=0;
+const keys={},player={x:0,z:14,a:0,health:100,inCar:false,speed:0};
+let cash=250,wanted=0,missionStep=0;
+const camera={x:0,y:0,z:0,a:0};
+const buildings=[],cars=[],peds=[],coins=[];
+const missionPoints=[{x:-10,z:-10},{x:42,z:-42},{x:-44,z:35}];
+
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+
+// deterministic world
+for(let gx=-3;gx<=3;gx++)for(let gz=-3;gz<=3;gz++){
+  if(gx===0||gz===0)continue;
+  const x=gx*24+(gx%2)*3,z=gz*24+(gz%2)*3;
+  const h=10+((gx*7+gz*11+100)%24); const w=14+((gx*5-gz*3+30)%7);
+  buildings.push({x,z,w,d:w,h,c:((gx+gz)&1)?'#26374a':'#35465b',top:'#5d6d7d'});
+}
+for(let i=0;i<18;i++)cars.push({x:(i%6-2.5)*22,z:(Math.floor(i/6)-1)*22,a:i%2?Math.PI/2:0,c:['#d64545','#e3b444','#3c8ed3','#e5e7e9','#3a9c62'][i%5],moving:i%3===0,hit:false});
+for(let i=0;i<14;i++)peds.push({x:(i*17)%90-45,z:(i*29)%90-45,a:i*.7,c:['#d9a486','#7e4b3a','#efc3a2'][i%3],phase:i});
+missionPoints.forEach((p,i)=>{if(i===0)p.r=4});
+
+function project(x,y,z){
+  let dx=x-camera.x,dz=z-camera.z;
+  let ca=Math.cos(camera.a),sa=Math.sin(camera.a);
+  let rx=dx*ca-dz*sa,rz=dx*sa+dz*ca;
+  if(rz<1)return null;
+  let f=W*.85;
+  return {x:W/2+rx*f/rz,y:H*.58-y*f/rz,z:rz,s:f/rz};
+}
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+function sortObjects(){ }
+
+function drawWorld(){
+  // sky
+  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#74aee0');g.addColorStop(.55,'#d59e7b');g.addColorStop(.56,'#91a1a0');g.addColorStop(1,'#384c54');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,190,100,.8)';ctx.beginPath();ctx.arc(W*.78,H*.23,28,0,7);ctx.fill();
+  // horizon clouds
+  ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(W*.18,H*.24,90,18,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(W*.55,H*.18,120,16,0,0,7);ctx.fill();
+  // ground with grid roads
+  ctx.fillStyle='#52654d';ctx.fillRect(0,H*.58,W,H*.42);
+  const origin=project(camera.x,camera.y,camera.z);
+  // road-like quads projected simply
+  for(let i=-70;i<=70;i+=20){drawGroundLine(i,-80,i,80,'#4a4a42',16);drawGroundLine(-80,i,80,i,'#4a4a42',16)}
+  // lane markers
+  for(let i=-70;i<=70;i+=20){drawGroundLine(i,-80,i,80,'#bbae74',.45);drawGroundLine(-80,i,80,i,'#bbae74',.45)}
+  // sidewalks/buildings sorted far to near
+  let objs=[];for(const b of buildings)objs.push({type:'b',o:b,d:b.x*b.x+b.z*b.z});for(const c of cars)objs.push({type:'c',o:c,d:(c.x-player.x)**2+(c.z-player.z)**2});for(const p of peds)objs.push({type:'p',o:p,d:(p.x-player.x)**2+(p.z-player.z)**2});objs.sort((a,b)=>b.d-a.d);
+  objs.forEach(q=>q.type==='b'?drawBuilding(q.o):q.type==='c'?drawCar(q.o):drawPed(q.o));
+  drawMissionPoint();
+  // Vignette
+  let vg=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.75);vg.addColorStop(.6,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.28)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+function drawGroundLine(x1,z1,x2,z2,color,w){
+  let p1=project(x1,0,z1),p2=project(x2,0,z2);if(!p1&&!p2)return;
+  ctx.strokeStyle=color;ctx.lineWidth=Math.max(.5,w*(p1?p1.s:p2.s));ctx.beginPath();if(p1&&p2){ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke()}
+}
+function drawBuilding(b){
+  let cx=project(b.x,0,b.z),top=project(b.x,b.h,b.z);if(!cx||cx.z<1)return;
+  let s=Math.min(cx.s,100),hw=b.w*s*.5,hd=b.d*s*.5;
+  let front={x:cx.x,y:cx.y},topP={x:top.x,y:top.y};
+  let x=cx.x-hw,y=topP.y,w=hw*2,h=cx.y-topP.y;
+  ctx.fillStyle=b.c;ctx.fillRect(x,y,w,h);
+  ctx.fillStyle=b.top;ctx.fillRect(x,y,w,Math.min(8*s,h*.12));
+  ctx.fillStyle='rgba(20,30,40,.55)';
+  for(let yy=y+14*s;yy<cx.y-5*s;yy+=9*s)for(let xx=x+5*s;xx<x+w-4*s;xx+=8*s){ctx.fillRect(xx,yy,4*s,5*s)}
+  // roof
+  ctx.strokeStyle='rgba(255,255,255,.12)';ctx.strokeRect(x,y,w,h);
+}
+function drawCar(c){
+  let p=project(c.x,0,c.z);if(!p||p.z<1)return;let s=Math.min(p.s*.42,55);
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-camera.a+c.a);ctx.scale(s,s);
+  ctx.fillStyle='#111';ctx.fillRect(-10,-7,20,5);ctx.fillRect(-10,-20,20,5);
+  ctx.fillStyle=c.c;ctx.fillRect(-9,-18,18,22);ctx.fillStyle='#1d2b38';ctx.fillRect(-7,-14,14,7);ctx.fillStyle='#111';ctx.fillRect(-11,-15,3,5);ctx.fillRect(8,-15,3,5);ctx.fillRect(-11,2,3,5);ctx.fillRect(8,2,3,5);ctx.restore();
+}
+function drawPed(p){let pos=project(p.x,0,p.z);if(!pos||pos.z<1)return;let s=Math.min(pos.s*.46,48);ctx.save();ctx.translate(pos.x,pos.y);ctx.scale(s,s);ctx.fillStyle='#111';ctx.fillRect(-4,-12,8,13);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(0,-17,4,0,7);ctx.fill();ctx.fillStyle='#1f6c9e';ctx.fillRect(-5,-12,10,8);ctx.restore()}
+function drawMissionPoint(){let p=missionPoints[missionStep];if(!p)return;let pos=project(p.x,1,p.z);if(!pos||pos.z<1)return;ctx.save();ctx.translate(pos.x,pos.y);ctx.strokeStyle='#ffcf40';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,10,25*pos.s*.09,8*pos.s*.09,0,0,7);ctx.stroke();ctx.fillStyle='rgba(255,207,64,.25)';ctx.beginPath();ctx.ellipse(0,10,25*pos.s*.09,8*pos.s*.09,0,0,7);ctx.fill();ctx.restore()}
+
+function update(dt){
+ if(!started)return;t+=dt;
+ let mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+(touch.x||0);
+ let mz=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+(touch.y||0);
+ if(player.inCar){
+  let acc=(keys.ArrowUp||keys.w||touch.y<-.2||keys.gas)?1:0,brake=(keys.ArrowDown||keys.s||touch.y>.2||keys.brake)?1:0;
+  player.speed+=(acc*.55-brake*.75)*dt*60;if(!acc&&!brake)player.speed*=Math.pow(.985,dt*60);player.speed=Math.max(-8,Math.min(28,player.speed));
+  player.a-=mx*.025*dt*60*(player.speed/12);player.x+=Math.sin(player.a)*player.speed*dt;player.z+=Math.cos(player.a)*player.speed*dt;
+ }else{
+  if(Math.abs(mx)+Math.abs(mz)>.05){let len=Math.hypot(mx,mz)||1;mx/=len;mz/=len;player.a-=mx*.05*dt*60;let da=camera.a;player.x+=(mx*Math.cos(da)-mz*Math.sin(da))*5*dt;player.z+=(mx*Math.sin(da)+mz*Math.cos(da))*5*dt}
+ }
+ player.x=Math.max(-74,Math.min(74,player.x));player.z=Math.max(-74,Math.min(74,player.z));
+ camera.a=player.a;camera.x=player.x-Math.sin(player.a)*12;camera.z=player.z-Math.cos(player.a)*12;camera.y=7;
+ cars.forEach(c=>{if(c.moving){c.z+=Math.cos(c.a)*2*dt;c.x+=Math.sin(c.a)*2*dt;if(Math.abs(c.z)>80)c.z=-80;if(Math.abs(c.x)>80)c.x=-80}});
+ peds.forEach(p=>{p.x+=Math.cos(p.phase+t*.1)*.08*dt;p.z+=Math.sin(p.phase+t*.1)*.08*dt});
+ let mp=missionPoints[missionStep];if(mp&&Math.hypot(player.x-mp.x,player.z-mp.z)<5){missionStep++;cash+=500;toast('CHECKPOINT! +$500');if(missionStep>=missionPoints.length){missionStep=0;wanted=Math.min(5,wanted+1);document.getElementById('missionTitle').textContent='MISI SELESAI';document.getElementById('missionText').textContent='Kembali jalan bebas — kota milikmu!';cash+=1500;wanted=Math.min(5,wanted+1)}}else{let d=Math.hypot(player.x-mp.x,player.z-mp.z);document.getElementById('missionText').textContent='Dekati titik kuning • Jarak '+Math.ceil(d)+' m'}
+ document.getElementById('cash').textContent='$ '+String(cash).padStart(6,'0');document.getElementById('wanted').textContent='★ '.repeat(wanted)+'☆ '.repeat(5-wanted);
+ document.getElementById('healthBar').style.width=player.health+'%';document.getElementById('speed').style.display=player.inCar?'block':'none';document.getElementById('speed').innerHTML=Math.round(Math.abs(player.speed)*7)+' <small>KM/H</small>';
+ updateMap(mp);
+}
+function updateMap(mp){if(!mp)return;let dx=mp.x-player.x,dz=mp.z-player.z,angle=-camera.a;let rx=dx*Math.cos(angle)-dz*Math.sin(angle),rz=dx*Math.sin(angle)+dz*Math.cos(angle);let dot=document.getElementById('targetDot');dot.style.left=Math.max(8,Math.min(104,56+rx*.35))+'px';dot.style.top=Math.max(8,Math.min(104,56+rz*.35))+'px'}
+function toast(s){let e=document.getElementById('toast');e.textContent=s;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1000)}
+function loop(now){let dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);drawWorld();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' ')e.preventKeyDefault?.()});addEventListener('keyup',e=>{keys[e.key]=false});
+const touch={x:0,y:0};const stick=document.getElementById('stick'),knob=document.getElementById('knob');let active=false;
+function stickMove(e){if(!active)return;let r=stick.getBoundingClientRect(),p=e.touches?e.touches[0]:e,cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=p.clientX-cx,dy=p.clientY-cy;let l=Math.hypot(dx,dy),m=r.width*.32;if(l>m){dx=dx/l*m;dy=dy/l*m}knob.style.transform=`translate(${dx}px,${dy}px)`;touch.x=dx/m;touch.y=dy/m}
+stick.addEventListener('touchstart',e=>{active=true;stickMove(e)},{passive:false});stick.addEventListener('touchmove',e=>{e.preventDefault();stickMove(e)},{passive:false});stick.addEventListener('touchend',()=>{active=false;touch.x=touch.y=0;knob.style.transform=''});
+const gas=document.getElementById('gas'),brake=document.getElementById('brake');gas.addEventListener('touchstart',e=>{e.preventDefault();keys.gas=true},{passive:false});gas.addEventListener('touchend',()=>keys.gas=false);brake.addEventListener('touchstart',e=>{e.preventDefault();keys.brake=true},{passive:false});brake.addEventListener('touchend',()=>keys.brake=false);
+document.getElementById('action').addEventListener('touchstart',e=>{e.preventDefault();toggleCar()},{passive:false});document.getElementById('action').addEventListener('click',toggleCar);
+function toggleCar(){if(!player.inCar){let near=cars.find(c=>Math.hypot(c.x-player.x,c.z-player.z)<7);if(near){player.inCar=true;near.hit=true;toast('MOBIL DIPAKAI');document.getElementById('prompt').style.display='none'}}else{player.inCar=false;player.speed=0;toast('KELUAR MOBIL')}}
+document.getElementById('start').addEventListener('click',()=>{started=true;document.getElementById('welcome').style.display='none';toast('SELAMAT DATANG')});
+})();
+</script>
+</body>
+</html>
